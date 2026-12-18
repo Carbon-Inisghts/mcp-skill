@@ -1,6 +1,6 @@
 # CarbonInsights MCP — Client Setup
 
-How to authenticate the MCP server per client. The LLM should guide users here on auth failures — never ask them to paste API keys into chat when OAuth is available.
+How to authenticate the MCP server per client. The LLM should guide users here on auth failures — never ask them to paste API keys into chat.
 
 ---
 
@@ -8,59 +8,61 @@ How to authenticate the MCP server per client. The LLM should guide users here o
 
 | Client | Method | API key in chat? |
 |--------|--------|------------------|
-| **Claude (web)** | Supabase OAuth login | No |
+| **Claude (web)** | OAuth connector | No |
 | **ChatGPT** | OAuth connector | No |
-| **Cursor (remote)** | `X-API-Key` in mcp.json headers | No |
-| **Cursor (local stdio)** | `CARBONINSIGHT_API_TOKEN` in env | No |
+| **Cursor (remote)** | OAuth Sign In **or** `X-API-Key` in mcp.json headers | No |
+| **Cursor / other (local stdio)** | `CARBONINSIGHT_API_TOKEN` in env | No |
 
-The CarbonInsights **data API** uses API keys internally. With OAuth, the MCP server looks up the user's key after sign-in — the LLM never sees it.
+The CarbonInsights data API uses API keys internally. With OAuth, the MCP server looks up the user's key after sign-in — the LLM never sees it.
 
 ---
 
 ## Get API token (dashboard)
 
-1. Sign in at [carboninsight.com](https://carboninsight.com)
+1. Sign in at [carboninsights.net](https://carboninsights.net)
 2. Go to **Dashboard → API Keys**
-3. Select tables and click **Generate API Key**
+3. Select endpoints and click **Generate API Key**
 
-OAuth users must have at least one API key stored for their account (linked by Supabase user id).
+OAuth users must have at least one API key stored for their account.
 
 ---
 
 ## Claude / ChatGPT (OAuth) — recommended
 
-### Server requirements
-
-Deploy MCP server with:
-
-```
-SUPABASE_URL=https://your-project.supabase.co
-MCP_PUBLIC_URL=https://YOUR-SERVICE.onrender.com
-SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
-```
-
-### Add connector
-
 1. **Settings → Connectors → Add custom connector**
-2. **Name:** carboninsights
-3. **Remote MCP server URL:** `https://YOUR-SERVICE.onrender.com/mcp`
-4. **OAuth Client ID / Secret:** leave empty if Dynamic Client Registration enabled
-5. Save → browser login with CarbonInsights account
-6. Call `verify_api_token` or `list_tables` — no API key in chat
+2. **Name:** CarbonInsights
+3. **Remote MCP server URL:** `https://mcp.carboninsights.net/mcp`
+4. **OAuth Client ID / Secret:** leave empty (Dynamic Client Registration)
+5. Save → browser login with your CarbonInsights account
+6. Call `verify_api_token` or `list_endpoints` — no API key in chat
+
+If a tool reports an auth error instead of showing a Connect card: **Settings → Connectors → CarbonInsights → Connect**.
 
 **Do not** paste the CarbonInsights API key into OAuth Client Secret.
 
 ---
 
-## Cursor (hosted / remote)
-
-`mcp.json`:
+## Cursor (remote, OAuth)
 
 ```json
 {
   "mcpServers": {
     "carboninsights": {
-      "url": "https://YOUR-SERVICE.onrender.com/mcp",
+      "url": "https://mcp.carboninsights.net/mcp"
+    }
+  }
+}
+```
+
+Settings → MCP → **carboninsights** → **Sign In**. After Sign Out, fully quit and reopen Cursor.
+
+## Cursor (remote, API key)
+
+```json
+{
+  "mcpServers": {
+    "carboninsights": {
+      "url": "https://mcp.carboninsights.net/mcp",
       "headers": {
         "X-API-Key": "${env:CARBONINSIGHT_API_TOKEN}"
       }
@@ -71,17 +73,16 @@ SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
 
 ---
 
-## Cursor (local stdio)
+## Local stdio
 
 ```json
 {
   "mcpServers": {
     "carboninsights": {
       "command": "node",
-      "args": ["/path/to/mcp_server/index.js"],
+      "args": ["<path-to-mcp-server>/index.js"],
       "env": {
-        "CARBONINSIGHT_API_TOKEN": "your_token_here",
-        "CARBONINSIGHT_API_BASE_URL": "https://api.carboninsight.com/api"
+        "CARBONINSIGHT_API_TOKEN": "<your token>"
       }
     }
   }
@@ -94,20 +95,10 @@ SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
 
 | Check | How |
 |-------|-----|
-| OAuth metadata | `GET /.well-known/oauth-protected-resource` |
-| Health | `GET /health` → `"oauth": true` when configured |
-| MCP tools | Call `verify_api_token` or `list_tables` |
-
----
-
-## Inspector testing (local)
-
-```powershell
-$env:CARBONINSIGHT_API_TOKEN="your_token"
-npm run inspector
-```
-
-Use transport = **STDIO** in Inspector for local testing.
+| Health | `GET /health` |
+| OAuth metadata | `GET /.well-known/oauth-protected-resource/mcp` |
+| MCP tools | Call `verify_api_token` or `list_endpoints` |
+| Agent docs | `get_docs({ doc: "client-setup" })` |
 
 ---
 
@@ -115,8 +106,9 @@ Use transport = **STDIO** in Inspector for local testing.
 
 | Situation | Tell user |
 |-----------|-----------|
-| 401 | Update API token in MCP config or re-authenticate via OAuth |
-| No tables | Enable tables in Dashboard → API Keys, then retry `list_tables` |
-| 403 on table | Use only table names from `list_tables` output |
+| 401 | Reconnect the OAuth connector or update the token in MCP config |
+| No endpoints | Enable endpoints in Dashboard → API Keys, then retry `list_endpoints` |
+| 403 on table | Use only names from `list_endpoints` output |
+| 403 PRICE_DATA_NOT_LICENSED | Price data is out of scope — not an auth problem |
 
 Never log, repeat, or display the user's API token in chat.

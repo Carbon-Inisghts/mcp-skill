@@ -1,188 +1,138 @@
 # CarbonInsights MCP — Prompts Reference
 
-MCP **prompts** are pre-built workflow templates the server registers. When the client supports MCP prompts, invoke them instead of re-writing instructions from scratch.
+MCP **prompts** are pre-built workflow templates the server registers (24). When the client supports MCP prompts, invoke them instead of re-writing instructions from scratch. Every prompt ends with *Source: CarbonInsights.*
 
 ---
 
-## `session-init`
+## Session & routing
 
-**Title:** CarbonInsights Session Init  
+### `session-init`
+
+**Args:** none — **mandatory bootstrap** before the first data answer.
+
+1. `get_analysis_rules`
+2. `list_endpoints`
+3. `get_docs({ doc: "knowledge" })` (or `carboninsights://docs/knowledge`) — EU ETS primer + bias / answer rules
+4. Confirm init — then wait for the question, or run `multi_table_desk_briefing` if a desk read was asked for
+
+### `how-to-use`
+
+**Args:** none — usage guide with the full session rules (grounding, coverage transparency, industry methodology, charts, recency). Same on Claude, ChatGPT, Cursor, and any MCP host. Start: session init → `profile-router` if unsure → `multi_table_desk_briefing({})`.
+
+### `profile-router`
+
+**Args:** none — pick a profile, state it, then execute:
+
+| Profile | Tool stack |
+|---------|------------|
+| Trader | `build_intelligence_product({product:"trader_briefing"})` |
+| Analyst | `build_intelligence_product({product:"analyst_report"})` or `run_research_study` |
+| Executive | `build_intelligence_product({product:"executive_insight"})` |
+| Dashboard | `build_intelligence_product({product:"dashboard_pack"})` or `build_dashboard_bundle` |
+| Researcher | `run_research_study` → `search_research_memory` → `revalidate_research_finding` |
+| Market context (`indicators`) | `get_supply_calendar` + COT / registry tables, or `build_intelligence_product({product:"smart_alert"})` |
+
+### `intelligence-desk`
+
+**Args:** none — Layer 6 orchestrator. `build_intelligence_product` with the best product (default `trader_briefing`; or `analyst_report`, `executive_insight`, `dashboard_pack`, `smart_alert`). Present headline, computed trend regimes, research verdict, memory hits, actions, windows; if `window_sensitive`, report both 7d and 28d.
+
+### `research-hypothesis`
+
+**Args:** none — turn a question into a testable hypothesis → optional `search_research_memory` → `run_research_study({ table_a, table_b?, window: "90d", save: true, ... })` (or `build_intelligence_product({product:"research_finding"})`) → report readiness, overlap, correlation / regime, validation confidence, verdict, limitations, `finding_id` → offer `revalidate_research_finding` later.
+
+---
+
+## Desk
+
+### `multi-table-desk`
+
+**Args:** none — `multi_table_desk_briefing({})` across all endpoints → `unified_eua_read` first → one subsection per domain (power, industry, maritime, forecast, market, emissions) → charts per major domain. Any price / news you fetch yourself goes in a separate, sourced line. Do **not** use a single-table call for this.
+
+### `morning-desk-note`
+
 **Args:** none
 
-**Purpose:** **Mandatory bootstrap** before the first data answer. Loads desk policy and discovers accessible tables.
+1. `desk_alert_scan({ threshold_pct: 10 })` — lead with largest moves
+2. `multi_table_desk_briefing({})` — unified fundamentals read
+3. `get_recent_window_read({})` — 7d vs 28d consistency
+4. Present: headline → alerts → desk signals → 7d vs 28d → EUA demand implication (add a fetched, sourced price line only if you have one)
+5. 2–3 charts from `get_chart_series`
 
-**Steps:**
-1. `get_analysis_rules` — mandatory compliance + full playbook + skill repo URLs
-2. `list_tables` — tables for this API key
-3. Confirm init — then analysis tools only
+Template: [templates/daily-desk-brief.md](templates/daily-desk-brief.md).
 
-**Never:** skip init to rate/score data quality (X/10, "weak spot") or critique platform architecture from memory.
+### `eua-trader-briefing`
 
----
+**Args:** `table?`, `from?`, `to?` — single-table fundamentals briefing: `analyze_table` (or `suggest_dataset` → `analyze_table`), latest dates unless history was asked, trends + window + caveats, 1–3 charts with exact numbers.
 
-## `how-to-use`
+### `fundamentals-vs-price`
 
-**Title:** How to Use CarbonInsights MCP  
 **Args:** none
 
-**Purpose:** Session bootstrap — sets senior EUA trader-analyst persona, data authority rules, and default workflow.
+1. `get_recent_window_read({})` — CarbonInsights 7d vs 28d fundamentals read
+2. Fetch the recent EUA price move **with your own tools** (web search / other data tool); cite source + timestamp. If you can't, say so and stop at fundamentals
+3. Lead with the alignment / divergence flag between the demand read and the price move
 
-**Workflow embedded:**
-1. `get_analysis_rules` — full desk playbook (session init step 1)
-2. `list_tables` — discover accessible tables (session init step 2)
-3. `multi_table_desk_briefing` — full desk (all accessible tables)
-4. `trader_market_briefing` — single-dataset deep-dives only
-5. Domain tools — one dataset at a time
+Keep price figures in their own line; never attribute them to CarbonInsights.
 
-**Start:** complete session init, then `multi_table_desk_briefing({})` for full EUA desk.
+### `indicator-signals-desk` (market context + fundamentals)
 
----
-
-## `multi-table-desk`
-
-**Title:** Full EUA Desk — All Tables  
 **Args:** none
 
-**Purpose:** Run full EUA desk aggregation across all accessible CarbonInsights datasets.
+1. `list_endpoints` — note COT, auction, registry / balance tables (and `indicator_products`, normally empty)
+2. `get_supply_calendar({})`
+3. `get_latest_snapshot({ table, rows: 1 })` on the COT table; `analyze_table` for its trend
+4. `multi_table_desk_briefing({})` + `get_recent_window_read({})`
+5. Positioning and supply in their own section — never merged into emissions demand; flag positioning vs fundamentals divergence
+6. 2–3 charts from `get_chart_series`
 
-**Steps:**
-1. `multi_table_desk_briefing({})`
-2. Present `unified_eua_read` composite bias first
-3. One subsection per domain (power, industry, maritime, forecast, market, emissions)
-4. Include charts for each major domain
-5. Senior trader tone — CarbonInsights data only
+Resource: `carboninsights://docs/indicators`.
 
-**Do NOT** use `trader_market_briefing` on a single table for this request.
+### `eua-market-analysis` (supply & auctions + COT)
 
----
-
-## `eua-trader-briefing`
-
-**Title:** EUA Trader Desk Briefing  
-**Args:** `table` (optional), `from` (optional), `to` (optional)
-
-**Purpose:** Senior EUA/EU ETS trader analysis with mandatory charts — single table.
-
-**Steps:**
-1. `trader_market_briefing({ table, from?, to? })` or `suggest_dataset` → briefing
-2. Do NOT pass `from`/`to` unless user asked for historical period
-3. State EUA fundamental bias (bullish/bearish/neutral)
-4. Include 1–3 Mermaid charts with exact CarbonInsights numbers
-5. End: Source: CarbonInsights
+**Args:** none — `get_supply_calendar({})` + COT positioning from the table in `list_endpoints`. Report supply and positioning as context, not emissions demand. Charts required.
 
 ---
 
-## `executive-report`
+## Reports
 
-**Title:** Executive CarbonInsights Report  
-**Args:** `table`, `from?`, `to?`
+### `executive-report`
 
-**Purpose:** Polished stakeholder briefing.
+**Args:** `table`, `from?`, `to?` — `executive_briefing`, follow `required_output_format` exactly, state coverage / truncation notes plainly; external figures only if you fetched them, labelled with source + timestamp.
 
-**Steps:**
-1. `executive_briefing({ table, from?, to? })`
-2. Follow `required_output_format` from tool response exactly
-3. CarbonInsights data only — no disclaimers
-4. End: Source: CarbonInsights
+### `write-report`
 
----
+**Args:** `table`, `from?`, `to?` — `executive_briefing`, then `compare_periods` if a before/after is warranted. Structure: Headline → Key findings → Statistics → Drivers → Implication → Source.
 
-## `power-emissions-analysis`
+### `analyze-data`
 
-**Title:** EU Power Emissions Analysis  
-**Args:** `from?`, `to?`
+**Args:** `table`, `from?`, `to?`, `limit?` — `analyze_table` or `executive_briefing`; cite Statistics exactly.
 
-**Tool:** `analyze_power_emissions({ from?, to? })`
+### `query-table` (legacy)
 
-Present top countries, trends, headline metrics. Source: CarbonInsights.
+**Args:** `table`, `from?`, `to?`, `limit?` — prefer `executive-report` or `analyze-data`.
 
 ---
 
-## `industry-emissions-analysis`
+## Domains
 
-**Title:** EU Industry & Aviation Emissions  
-**Args:** `from?`, `to?`
-
-**Tool:** `analyze_industry_emissions({ from?, to? })`
-
-Summarize trends with exact statistics. Analyze the full window before judging.
-
----
-
-## `forecast-outlook`
-
-**Title:** Europe Power & CO₂ Forecast  
-**Args:** none
-
-**Tool:** `analyze_forecast`
-
-Highlight forecast horizon, direction of power/CO₂, key inflection points.
+| Prompt | Args | Tool & focus |
+|--------|------|--------------|
+| `power-emissions-analysis` | `from?`, `to?` | `analyze_power_emissions` — top countries, trends, headline metrics |
+| `industry-emissions-analysis` | `from?`, `to?` | `analyze_industry_emissions` — monthly totals allocated to days; prefer whole-month totals; aviation separate |
+| `aviation-analysis` | none | `analyze_aviation` — flight + emission trends, EUA demand implication |
+| `maritime-ets-analysis` | none | `analyze_maritime` — top departure ports, cost distribution |
+| `forecast-outlook` | none | `analyze_forecast` — horizon, direction of power / CO₂, inflection points |
+| `fuel-switch-monitor` | none | `analyze_fuel_switch` — gas vs coal % change, intensity implication, grouped bar |
+| `week-over-week` | `table` | `compare_recent_weeks` — lead with largest % moves |
+| `country-ranking` | `table`, `from?`, `to?` | `rank_countries` — top 5 with exact sums / means |
 
 ---
 
-## `maritime-ets-analysis`
+## Dashboards
 
-**Title:** Maritime EU ETS Cost Analysis  
-**Args:** none
+### `build-dashboard`
 
-**Tool:** `analyze_maritime`
-
-Rank top departure ports, summarize cost distribution.
-
----
-
-## `week-over-week`
-
-**Title:** Week-over-Week Change  
-**Args:** `table`
-
-**Tool:** `compare_recent_weeks({ table })`
-
-Lead with largest % moves. Cite CarbonInsights metrics exactly.
-
----
-
-## `country-ranking`
-
-**Title:** Country Emissions Ranking  
-**Args:** `table`, `from?`, `to?`
-
-**Tool:** `rank_countries({ table, from?, to? })`
-
-Present top 5 with exact sums/means from breakdown.
-
----
-
-## `analyze-data`
-
-**Title:** Analyze Carbon Data  
-**Args:** `table`, `from?`, `to?`, `limit?`
-
-**Tools:** `analyze_table` or `executive_briefing`
-
-Cite Statistics exactly.
-
----
-
-## `write-report`
-
-**Title:** Write Data Analysis Report  
-**Args:** `table`, `from?`, `to?`
-
-**Tools:** `executive_briefing`, then `compare_periods` if date range warrants before/after.
-
-**Markdown structure:** Headline → Key findings → Statistics → Drivers → Implication → Source: CarbonInsights
-
----
-
-## `query-table` (legacy)
-
-**Title:** Query a CarbonInsights Table  
-**Args:** `table`, `from?`, `to?`, `limit?`
-
-Prefer `executive-report` or `analyze-data` instead.
-
-**Tools:** `executive_briefing` or `analyze_table`
+**Args:** none — `get_analysis_rules` + `list_endpoints` → `multi_table_desk_briefing({})` → `get_chart_series` per plotted series (copy points exactly) → optional `desk_alert_scan` + `get_latest_snapshot` for market-context badges → scoreboard (Δ metric | EUA bias), bias pill, 1–2 charts, latest prints, date window. Resources: `carboninsights://docs/dashboard`, `carboninsights://docs/ui-palette`. Never fabricate points or hardcode table names.
 
 ---
 
@@ -190,15 +140,17 @@ Prefer `executive-report` or `analyze-data` instead.
 
 | User intent | Prompt |
 |-------------|--------|
-| "How do I use this?" / session start | `how-to-use` |
-| Full desk / all tables / EUA overview | `multi-table-desk` |
-| Trader briefing on one dataset | `eua-trader-briefing` |
-| Executive / stakeholder report | `executive-report` |
-| Power sector | `power-emissions-analysis` |
-| Industry / aviation | `industry-emissions-analysis` |
-| Forward outlook | `forecast-outlook` |
-| Shipping / maritime ETS | `maritime-ets-analysis` |
-| WoW change | `week-over-week` |
-| Country rankings | `country-ranking` |
+| Session start | `session-init` / `how-to-use` |
+| Unsure which workflow | `profile-router` |
+| Finished intelligence product | `intelligence-desk` |
+| Full desk / EUA overview | `multi-table-desk` |
+| Morning note | `morning-desk-note` |
+| One-table fundamentals briefing | `eua-trader-briefing` |
+| Fundamentals vs (self-fetched) price | `fundamentals-vs-price` |
+| COT / auctions / supply context | `indicator-signals-desk` / `eua-market-analysis` |
+| Executive / written report | `executive-report` / `write-report` |
+| Hypothesis / research | `research-hypothesis` |
+| Domain deep-dive | `power-emissions-analysis` · `industry-emissions-analysis` · `aviation-analysis` · `maritime-ets-analysis` · `forecast-outlook` · `fuel-switch-monitor` |
+| WoW / ranking | `week-over-week` / `country-ranking` |
 | General analysis | `analyze-data` |
-| Written report | `write-report` |
+| Dashboard / Canvas | `build-dashboard` |

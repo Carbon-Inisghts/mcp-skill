@@ -186,21 +186,19 @@ User: "What's the latest regime indicator saying?"
 
 → `list_tables()` → read `indicator_products` → `get_latest_snapshot({ table })` where `table` comes from catalog →
 
-> **↑ Up** EUA technical signal — CarbonInsights regime indicator (2026-06-24).
+> **↑ Up** signal — CarbonInsights regime indicator snapshot (date from tool).
 >
-> **Signal:** ↑ Up | **Confidence:** 67.2% | **Regime:** Renewables-driven (emerald)
+> **Signal / probability / regime:** quote exact fields from `get_latest_snapshot` only.
 >
-> Close **€72.45**; renewables-driven regime (ID 1) — strongest historical hit rate bucket.
->
-> **EUA implication:** Short-term bullish **price** bias from the model. Cross-check fundamentals separately.
+> **EUA implication:** Treat as a directional overlay; cross-check with `multi_table_desk_briefing` (allowance **demand** bias — price data is not licensed on this MCP).
 >
 > *Source: CarbonInsights.*
 
 ### Bad
 
-> The regime model is probably around 60% accurate based on industry standards. Signal might be up but I can't verify.
+> The regime model is probably around 60% accurate based on industry standards. Close was €72 and hit rate is strongest in renewables regimes.
 
-**Why bad:** Training-memory accuracy, disclaimer, no tool figures.
+**Why bad:** Invented accuracy, price levels, and hit rates — none from tool output / not licensed.
 
 ---
 

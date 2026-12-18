@@ -1,29 +1,29 @@
 # Maritime Domain — EU ETS
 
-## Datasets (discover via `list_tables`)
+## Datasets (discover via `list_endpoints`)
 
-- Voyage-level emissions + EU ETS trip costs
-- Daily distances + emissions by vessel type
-- Sample trip cost datasets
+- EU ETS-scope maritime emissions and distance by vessel type, with a fleet total (e.g. `maritime-emission-daily`)
+- Voyage-level emissions / EU ETS trip costs, where enabled on the key
 
-Use `analyze_maritime({})` to auto-select from accessible maritime tables.
+Example names are illustrations — use `analyze_maritime({})` to auto-select from accessible maritime tables.
 
 ## Tools
 
 | Question | Tool |
 |----------|------|
 | Maritime analysis | `analyze_maritime` |
-| Port ranking | `analyze_maritime` with port `group_by` |
-| Alert on trip emissions spike | `desk_alert_scan` |
+| Port / vessel-type ranking | `analyze_maritime` with `group_by` |
+| Country movers | `compare_countries({ domain: "maritime" })` |
+| Alert on emissions spike | `desk_alert_scan` |
 
-## EUA linkage
+## EUA demand linkage
 
-| Signal | EUA read |
-|--------|----------|
-| Voyage emissions ↑ | Bearish EUA |
-| EU ETS distance / coverage ↑ | Bearish EUA |
-| Trip costs ↑ | Higher compliance demand → bearish |
+| Signal | Demand direction |
+|--------|------------------|
+| Maritime emissions ↑ / ↓ | Bullish / bearish |
+| EU ETS-scope distance ↑ | Bullish (more covered activity) |
+| Trip compliance costs ↑ | Reflects higher covered emissions — bullish demand |
 
 ## Presentation
 
-Rank top departure ports. Cite `date_coverage` from tool output for the window analyzed.
+Rank top departure ports or vessel types. Never add the fleet total to vessel types. Cite `date_coverage` — maritime windows can be short; say so.

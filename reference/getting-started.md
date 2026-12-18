@@ -3,37 +3,42 @@
 ## 5-minute setup
 
 ### 1. Get your API key
-1. Sign in at [carboninsight.com](https://carboninsight.com)
+1. Sign in at [carboninsights.net](https://carboninsights.net)
 2. Dashboard → **API Keys** → generate key
-3. Enable the tables you need (power, industry, maritime, market, etc.)
+3. Enable the endpoints you need (power, industry, aviation, maritime, forecasts, supply & positioning)
 
 ### 2. Connect your client
 
-**Cursor (local MCP server)**
+**Claude / ChatGPT** — add the CarbonInsights connector (`https://mcp.carboninsights.net/mcp`) and sign in via OAuth. No API key in chat.
+
+**Cursor (remote)** — OAuth Sign In, or an API key header:
 ```json
 {
   "mcpServers": {
     "carboninsights": {
-      "url": "http://localhost:3100/mcp",
+      "url": "https://mcp.carboninsights.net/mcp",
       "headers": {
-        "X-API-Key": "YOUR_API_KEY_HERE"
+        "X-API-Key": "${env:CARBONINSIGHT_API_TOKEN}"
       }
     }
   }
 }
 ```
 
-**Claude / ChatGPT** — use the CarbonInsights connector URL and sign in via OAuth.
+**Local stdio** — set `CARBONINSIGHT_API_TOKEN` in the MCP env. Details: [setup.md](setup.md).
 
-**Local stdio** — set `CARBONINSIGHT_API_TOKEN` in MCP env.
-
-### 3. Verify access
+### 3. Session init
 ```
 get_analysis_rules()
-list_tables()
+list_endpoints()
+get_docs({ doc: "knowledge" })
 ```
 
 ### 4. Run your first briefing
+```
+build_intelligence_product({ product: "trader_briefing" })
+```
+or the raw full desk:
 ```
 multi_table_desk_briefing({})
 ```
@@ -41,18 +46,22 @@ multi_table_desk_briefing({})
 ### 5. Morning desk workflow
 ```
 desk_alert_scan({ threshold_pct: 10 })
-fundamentals_price_read({})
+multi_table_desk_briefing({})
+get_recent_window_read({})
 ```
 
 ## What you get
 
-- **25 MCP tools** — analysis, desk aggregation, market, fuel switch, alerts, chart series
-- **20 MCP prompts** — session init, morning desk, EUA market, fuel switch, aviation, full desk
-- **Senior EUA trader persona** — bullish/bearish/neutral reads with charts
+- **42 MCP tools** — discovery, desk aggregation, domain analysis, comparisons, supply calendar, charts / dashboards, raw export, Research Engine + Research Memory, intelligence products
+- **24 MCP prompts** — session init, profile router, morning desk, intelligence desk, research hypothesis, market context, domain deep-dives, dashboards
+- **11 docs** via `get_docs` / `carboninsights://docs/*` — knowledge, profiles, research, research-memory, dashboard, llm-rules, indicators, ui-palette, analysis-guide, client-setup, skill
+- **Profiles** — trader, analyst, executive, dashboard, researcher, market context
+
+Bias labels describe EUA allowance **demand**, not price. Price data isn't returned — fetch it yourself if needed and label it separately.
 
 ## Next steps
 
-- [datasets.md](datasets.md) — table catalog
+- [datasets.md](datasets.md) — dataset catalog
 - [tools.md](tools.md) — full tool reference
 - [workflows.md](workflows.md) — step-by-step playbooks
 - [templates/daily-desk-brief.md](templates/daily-desk-brief.md) — report template

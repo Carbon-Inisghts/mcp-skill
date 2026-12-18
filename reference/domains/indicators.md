@@ -1,125 +1,40 @@
-# Indicators Domain — ML Trading Signals
+# Market Context — positioning · auctions · supply
 
-CarbonInsights **trading indicators** are ML pipelines that publish directional signals to result datasets in Supabase.
+Profile id `indicators` · doc `carboninsights://docs/indicators` · prompt `indicator-signals-desk`
 
-> **Never hardcode table names.** Each API key sees only its assigned tables. Use `list_tables` → `indicator_products`, `catalog`, or `suggest_dataset`.
+CarbonInsights is **fundamentals-first**. There is **no regime, sentiment, or intraday signal product** — don't describe, request, or invent one. `list_endpoints` normally returns `indicator_products: []`; if a key ever returns entries, use `get_latest_snapshot` on those exact names.
 
-## Product catalog
+Market context comes from data tables on the key and is reported **separately** from the emissions-demand read.
 
-| Product | Schedule | Horizon | Find dataset |
-|---------|----------|---------|--------------|
-| Regime-based technical | Daily post-close | Next-day CKZ direction | `list_tables` / `suggest_dataset({ topic: "regime indicator" })` |
-| Auctions intraday | ~3×/week ~11:00 UTC | Same-day close vs h3 | `list_tables` / `suggest_dataset({ topic: "auction intraday" })` |
-| COT intraday | Wednesdays 11:00 EU | Same-day close vs h3 | `list_tables` / `suggest_dataset({ topic: "cot intraday" })` |
-| Sentiment analysis | Daily 07:40 UTC | News-based verdict | `list_tables` / `suggest_dataset({ topic: "sentiment" })` |
+> **Never hardcode table names.** Use `list_endpoints` for this API key; names below are examples to verify.
 
-Supporting inputs (auction data, intraday prices, positioning, futures) appear in `list_tables` under market/indicators domains when the client has access.
+## What exists
 
----
+| Context | Example endpoint (verify) | Tool | Bias role |
+|---------|---------------------------|------|-----------|
+| COT positioning | `cot-report` | `get_latest_snapshot` (latest week) · `analyze_table` (trend) | `bias_for: positioning` — shorts ↑ bearish · longs ↑ bullish |
+| Auction calendar | `eua-auction-calendar` | `get_supply_calendar` | Supply context — neutral |
+| Auction results | `eua-auction-results` | `get_supply_calendar` · `analyze_table` | Volume / bids neutral |
+| Registry / holdings / balances | `eua-holdings`, `eu-ets-balance-yearly`, TNAC tables | `get_latest_snapshot` · `analyze_table` | Context — neutral |
+| Anomaly-led alerts | all fundamentals | `build_intelligence_product({product:"smart_alert"})` · `desk_alert_scan` | Per signal |
 
-## MCP tools
+COT is released Wednesday mornings and refers to the prior Friday — state the report date.
 
-| Goal | Tool | Params |
-|------|------|--------|
-| Latest signal | `get_latest_snapshot` | `{ table }` — name from `list_tables` only |
-| History, accuracy, probability series | `analyze_table` | `{ table }` — omit dates for latest window |
-| Pick dataset | `suggest_dataset` | `{ topic: "regime indicator" }` etc. |
-| Signals + fundamentals | `multi_table_desk_briefing` + indicator snapshots | — |
-| Positioning context | `suggest_dataset({ topic: "cot positioning" })` → `analyze_table` | — |
-| Auction clearing context | `suggest_dataset({ topic: "auction" })` → `analyze_table` | — |
+## Workflow
 
-Format responses with [ui-palette.md](../ui-palette.md) (green ↑ / red ↓).
+1. `list_endpoints` → pick COT / auction / registry tables by exact name
+2. `get_supply_calendar({})` — upcoming auctions + latest results
+3. `get_latest_snapshot({ table, rows: 1 })` on COT; `analyze_table` for its trend
+4. `multi_table_desk_briefing({})` — demand-side read
+5. Present market context in its own section; flag where positioning diverges from fundamentals
 
----
+Format with [ui-palette.md](../ui-palette.md). EUA **bias** from desk tools means **allowance demand**, not price.
 
-## 1. Regime-based technical indicator
+## Don't
 
-**Predicts:** Will CKZ close **higher or lower tomorrow**?
-
-### Five market regimes
-
-| ID | Regime | Rule (first match wins) | Hit rate |
-|----|--------|-------------------------|----------|
-| 0 | Trending | `\|SMA_5 − SMA_20\| ≥ 1.7` | ~58% |
-| 1 | Renewables-driven | renewables_ratio > 0.6 OR 15d corr renewables > 0.5 | ~65% |
-| 2 | Fossil-driven | renewables_ratio < 0.4 OR 15d corr fossils > 0.5 | ~65% |
-| 3 | Mean-reverting | mean_reversion < 3 AND trend < 3 | ~57% |
-| 4 | Neutral | Fallback | ~55–60% |
-
-### Output columns (when present in structure)
-
-- `predicted_signal`: **1** = Up, **0** = Down
-- `predicted_probability`: confidence 0–1
-- `manual_regime_num`: active regime 0–4
-- `close`, `trend`, `volatility`, `renewables`, `fossils`, `target` (actual, updated when known)
-
-**System hit rate:** ~61.5% overall.
-
-### EUA read
-
-Technical **price** bias — pair with fundamentals via `fundamentals_price_read` or `multi_table_desk_briefing`.
-
----
-
-## 2. Auctions intraday indicator
-
-**Predicts:** After EU auction (~11:00 UTC), will price **rise or fall into close**?
-
-- Target: close > hour-3 close → UP (1)
-- **Hit rate:** ~63.4% (Aug 2024+ validation)
-
----
-
-## 3. COT intraday indicator
-
-**Predicts:** On **Wednesdays at 11:00**, will close be **above hour-3 price**?
-
-- Combines COT positioning with first 3 hours intraday action
-- Optimized for **precision** (minimize false UP)
-- **Hit rate:** ~68% (2025 + Jan 2026 OOS)
-
----
-
-## 4. Sentiment analysis
-
-**Answers:** Current EUA **market sentiment** from news?
-
-| Field | Values |
-|-------|--------|
-| `sentiment` | bullish, bearish, neutral |
-| `sentiment_score` | 0–100 |
-| `headline`, `analysis` | AI verdict + justification |
-
-### Score bands
-
-| Score | Read |
-|-------|------|
-| 0–30 | Strong bearish |
-| 46–54 | Neutral |
-| 70–100 | Strong bullish |
-
-### EUA read
-
-Narrative overlay — cross-check with `multi_table_desk_briefing` and `analyze_eua_market`.
-
----
-
-## Presentation template
-
-```markdown
-## ↑ Up EUA — Regime indicator ([date from tool])
-
-**Signal:** ↑ Up | **Confidence:** 67.2% | **Regime:** Renewables-driven
-
-[Line chart from tool output only]
-
-### EUA implication
-[data-grounded read]
+- Claim regime, sentiment, intraday, or "ML signal" outputs
+- Publish hit rates, thresholds, model types, or feature lists
+- Merge positioning or supply into the emissions-demand composite
+- Quote EUA prices from memory — if needed, fetch them yourself, label source + timestamp, keep them separate
 
 *Source: CarbonInsights.*
-```
-
-## MCP resources
-
-- `carboninsights://docs/indicators` — product reference (server)
-- `carboninsights://docs/ui-palette` — color palette

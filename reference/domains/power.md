@@ -1,14 +1,12 @@
 # Power Domain — Trader Interpretation
 
-## Datasets (discover via `list_tables`)
+## Datasets (discover via `list_endpoints`)
 
-- Daily power CO₂ by country
-- High-frequency generation / fuel mix (gas, coal, nuclear, solar, wind)
-- Electricity load / demand
-- Hourly generation + load stack
-- Power and CO₂ forecasts
+- Daily power CO₂ by country (e.g. `power-emission-daily`)
+- Generation by fuel + load (e.g. `power-gen-load-daily`)
+- Power and CO₂ forecasts (e.g. `power-forecast-daily`)
 
-Use `suggest_dataset({ topic: "power emissions" })` or `analyze_power_emissions({})` to auto-select from accessible tables.
+Example names are illustrations — use `suggest_dataset({ topic: "power emissions" })` or `analyze_power_emissions({})` to auto-select from accessible tables.
 
 ## Tools
 
@@ -16,20 +14,24 @@ Use `suggest_dataset({ topic: "power emissions" })` or `analyze_power_emissions(
 |----------|------|
 | Power emissions trend | `analyze_power_emissions` |
 | Gas vs coal switch | `analyze_fuel_switch` |
-| Country ranking | `rank_countries` (power dataset from `list_tables`) |
-| Week-over-week | `compare_recent_weeks` |
+| Country movers (WoW + YoY) | `compare_countries({ domain: "power" })` |
+| Country ranking | `rank_countries` |
+| One country | `get_country_series({ country: "DE", domain: "power" })` |
+| Seasonality | `get_seasonal_baseline({ domain: "power" })` |
+| Forward outlook | `analyze_forecast` |
 | Chart series | `get_chart_series` |
 
-## EUA linkage
+## EUA demand linkage
 
-| Signal | EUA read |
-|--------|----------|
-| Power emissions ↑ | Bearish EUA |
-| Power emissions ↓ | Bullish EUA |
-| Load ↑ + gas generation ↑ | Near-term bearish |
-| Coal ↑, gas ↓ | Watch intensity — often bearish if coal displaces clean stack |
-| Solar/wind ↑, fossil ↓ | Bullish |
+| Signal | Demand direction |
+|--------|------------------|
+| Power emissions ↑ / ↓ | Bullish / bearish |
+| Load ↑ / ↓ | Bullish / bearish |
+| Fossil generation (gas, coal, lignite) ↑ | Bullish |
+| Solar / wind / hydro / nuclear ↑ | Bearish (displaces fossil; raw Δ is +) |
+| Coal → gas switch | Lower CO₂ per MWh → bearish intensity — check `analyze_fuel_switch` |
+| CO₂ forecast ↑ | Bullish (forward, not realised) |
 
 ## Presentation
 
-Lead with country breakdown (DE, PL, FR, IT, ES). Chart: emissions line + fuel-mix grouped bar.
+Lead with country breakdown (DE, PL, FR, IT, ES) from tool output. Chart: emissions line + fuel-mix grouped bar. Show Δ metric and demand direction separately; state `date_coverage` and country coverage gaps.

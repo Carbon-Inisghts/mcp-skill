@@ -1,33 +1,38 @@
-# Market Domain — EUA Futures & Positioning
+# Market Domain — Supply & Positioning Context
 
-## Datasets (discover via `list_tables`)
+## Datasets (discover via `list_endpoints`)
 
-- EUA futures (price, open interest, volume)
-- Positioning data (e.g. commitment of traders)
+- COT positioning (e.g. `cot-report`)
+- Auction calendar and results (e.g. `eua-auction-calendar`, `eua-auction-results`)
+- Registry holdings, TNAC, ETS balances (e.g. `eua-holdings`, `eu-ets-balance-yearly`)
 
-Use `analyze_eua_market({})` for futures; `analyze_table` for positioning datasets returned by `list_tables`.
+Example names are illustrations — verify via `list_endpoints`. EUA price / futures data is **not** on this server (`403 PRICE_DATA_NOT_LICENSED`).
 
 ## Tools
 
 | Question | Tool |
 |----------|------|
-| EUA price / futures | `analyze_eua_market` |
-| Fundamentals vs price | `fundamentals_price_read` |
-| Positioning only | `analyze_table` on accessible positioning dataset |
-| Price chart series | `get_chart_series` — `table` and `metric` from `list_tables` / tool output |
-| Regime / auction / COT / sentiment signal | `get_latest_snapshot` on results table — see [indicators.md](indicators.md) |
-| Signal history / accuracy | `analyze_table` on indicator results |
+| Upcoming auctions / recent results | `get_supply_calendar` |
+| Latest COT week | `get_latest_snapshot({ table: "<cot table>", rows: 1 })` |
+| Positioning trend | `analyze_table` on the COT table |
+| Registry / TNAC / balances | `get_latest_snapshot` / `analyze_table` |
+| Anomaly-led alerts | `build_intelligence_product({ product: "smart_alert" })` / `desk_alert_scan` |
+| Context + fundamentals in one workflow | prompt `indicator-signals-desk` |
 
-## EUA linkage
+## Bias roles
 
-Use **fundamentals_price_read** when the user asks whether EUA price reflects emissions:
+| Context | Role |
+|---------|------|
+| COT positioning | `bias_for: positioning` — shorts ↑ bearish / longs ↑ bullish; separate block |
+| Auction volume / bids / cover | Neutral supply activity |
+| Registry, TNAC, balances, outages | Neutral context |
 
-- **Aligned:** fundamentals bearish + price rising = trend confirmation
-- **Divergent:** fundamentals bearish + price falling = watch catch-up or positioning
+Never merge positioning or supply into the emissions-demand composite. Flag where positioning diverges from fundamentals.
+
+## Fundamentals vs price
+
+If the user asks whether price reflects fundamentals, use prompt `fundamentals-vs-price`: `get_recent_window_read` for the demand read, then fetch the EUA price move **with your own tools** (live, source + timestamp, separate line, never attributed to CarbonInsights, never changing `eua_bias`).
 
 ## Presentation
 
-Lead with Close trend and % change. Add open interest for positioning context. Never invent prices — use CarbonInsights Close only.
-
-For ML trading signals (regime, auctions, COT, sentiment), see [indicators.md](indicators.md).
-Format direction badges with [ui-palette.md](../ui-palette.md).
+State the COT report date (refers to the prior Friday) and any staleness. Yearly balance series don't vote in the composite. There is no regime, sentiment, or intraday signal product — see [indicators.md](indicators.md). Format badges with [ui-palette.md](../ui-palette.md).

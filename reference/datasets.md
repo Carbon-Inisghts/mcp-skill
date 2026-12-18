@@ -1,78 +1,70 @@
 # CarbonInsights — Dataset Catalog
 
-> Datasets are **per API key**. Always call `list_tables` to see names, columns, and access for this user. **Do not guess or hardcode table names** in skill docs or LLM answers — copy from `list_tables` or use domain tools that auto-resolve.
+> Datasets are **per API key**. Always call `list_endpoints` to see names, domains, and preferred tools for this user. **Do not guess or hardcode table names** — copy from `list_endpoints` or use domain tools that auto-resolve. Example names below are illustrations only (verify via `list_endpoints`).
 
 ## Power
 
-| Dataset type | Description | Preferred tool | Typical group_by |
-|--------------|-------------|----------------|------------------|
-| Daily power CO₂ | Country-level power-sector emissions | `analyze_power_emissions` | `country_code` |
-| Power generation / fuel mix | Gas, coal, nuclear, renewables (often high frequency) | `analyze_fuel_switch` | `country_code` |
-| Power load / demand | Electricity load time series | `analyze_power_emissions` | `country_code` |
-| Hourly generation + load | Combined stack views | `analyze_power_emissions` | — |
-| Power / CO₂ forecast | Forward outlook | `analyze_forecast` | — |
+| Dataset type | Example name | Preferred tool | Typical group_by |
+|--------------|--------------|----------------|------------------|
+| Daily power CO₂ | `power-emission-daily` | `analyze_power_emissions` | `country_code` |
+| Generation / fuel mix + load | `power-gen-load-daily` | `analyze_fuel_switch` / `analyze_power_emissions` | `country_code` |
+| Power / CO₂ forecast | `power-forecast-daily` | `analyze_forecast` | — |
 
-**Trader read:** Rising power emissions → bearish EUA. Gas↑ coal↓ → watch intensity. Load↑ + gas↑ → near-term bearish.
+**Demand read:** emissions / load / fossil generation ↑ → bullish; renewables ↑ → bearish (displacement); gas replacing coal lowers intensity — check `analyze_fuel_switch`. Forecasts are forward-looking and excluded from the realised composite.
 
-## Industry & aviation
+## Industry
 
-| Dataset type | Description | Preferred tool | Typical group_by |
-|--------------|-------------|----------------|------------------|
-| Aggregated industry + aviation | Stationary industry and aviation combined | `analyze_industry_emissions` | — |
-| Aviation-only | Flights + aviation CO₂ | `analyze_aviation` | — |
-| Industrial gas use | Gas generation by country/sector | `analyze_industry_emissions` | — |
-| Granular daily emissions | Multi-sector breakdown (industry sub-sectors, power, aviation) | `analyze_table` | sector column if present |
+| Dataset type | Example name | Preferred tool | Typical group_by |
+|--------------|--------------|----------------|------------------|
+| Industry CO₂ (monthly allocated to days) | `industry-emission-daily` | `analyze_industry_emissions` | — |
+| Industrial gas consumption | `gas-generation-daily` | `analyze_table` | `country_code` |
+| Aggregate daily emissions | `emission-daily` | `analyze_table` | sector column if present |
 
-**Trader read:** Aviation↓ → bullish EUA. Industry stable → neutral. Aggregate daily emissions↑ → bearish macro signal.
+**Demand read:** industry / industrial gas ↑ → bullish. Compare **whole-month totals**; need ≥2 complete months for a trend. Industrial gas is EU industry gas use, not power generation; recent days are often revised. `total_industry` excludes aviation.
+
+## Aviation
+
+| Dataset type | Example name | Preferred tool |
+|--------------|--------------|----------------|
+| Aviation CO₂ + flights | `aviation-emission-daily` | `analyze_aviation` |
+
+**Demand read:** aviation ↑ → bullish, ↓ → bearish. Keep separate from industry.
 
 ## Maritime
 
-| Dataset type | Description | Preferred tool | Typical group_by |
-|--------------|-------------|----------------|------------------|
-| Voyage trip costs | Per-voyage emissions + EU ETS costs | `analyze_maritime` | port / route column |
-| Sample trip costs | Sample maritime trips | `analyze_maritime` | port / route column |
-| Daily maritime distances | Distances + emissions by vessel type | `analyze_maritime` | — |
+| Dataset type | Example name | Preferred tool | Typical group_by |
+|--------------|--------------|----------------|------------------|
+| EU ETS-scope maritime emissions / distance by vessel type | `maritime-emission-daily` | `analyze_maritime` | vessel type |
+| Voyage trip costs (if on key) | from `list_endpoints` | `analyze_maritime` | port / route |
 
-**Trader read:** Rising voyage emissions / EU ETS costs → bearish EUA (higher compliance demand).
+**Demand read:** maritime ↑ → bullish. Never add the fleet total to the vessel types.
 
-## Market & positioning
+## Market & supply context
 
-| Dataset type | Description | Preferred tool | Typical group_by |
-|--------------|-------------|----------------|------------------|
-| EUA futures | Price, open interest, volume | `analyze_eua_market` | — |
-| Positioning (e.g. COT) | Commitment of Traders / positioning data | `analyze_table` | — |
+| Dataset type | Example name | Tool | Role |
+|--------------|--------------|------|------|
+| COT positioning | `cot-report` | `get_latest_snapshot` (latest week) · `analyze_table` (trend) | `bias_for: positioning` — shorts ↑ bearish / longs ↑ bullish, reported separately |
+| Auction calendar | `eua-auction-calendar` | `get_supply_calendar` | Supply context — neutral |
+| Auction results | `eua-auction-results` | `get_supply_calendar` · `analyze_table` | Volume / bids / cover neutral |
+| Registry holdings | `eua-holdings` | `get_latest_snapshot` · `analyze_table` | Context — neutral |
+| ETS balance / TNAC | `eu-ets-balance-yearly` | `get_latest_snapshot` · `analyze_table` | Context — neutral (yearly series do not vote) |
 
-**Trader read:** Price momentum + fundamentals divergence = key desk signal. Use `fundamentals_price_read`.
-
-## Trading indicators (ML signals)
-
-> Use `list_tables` → `indicator_products` for **this** API key. Never hardcode result table names. Playbook: [domains/indicators.md](domains/indicators.md).
-
-| Indicator | Schedule | Tool (latest) | Tool (history) |
-|-----------|----------|---------------|----------------|
-| Regime technical | Daily | `get_latest_snapshot` | `analyze_table` |
-| Auctions intraday | ~3×/week 11:00 UTC | `get_latest_snapshot` | `analyze_table` |
-| COT intraday | Wed 11:00 | `get_latest_snapshot` | `analyze_table` |
-| Sentiment | Daily 07:40 UTC | `get_latest_snapshot` | `analyze_table` |
-
-Format with [ui-palette.md](../ui-palette.md) — green ↑ / red ↓.
-
-## Forecast evaluation
-
-| Dataset type | Description | Preferred tool | Typical group_by |
-|--------------|-------------|----------------|------------------|
-| Forecast backtest / accuracy | Model evaluation metrics | `analyze_forecast` | — |
+There is no regime, sentiment, or intraday signal product; `indicator_products` from `list_endpoints` is normally `[]`. EUA price / futures data is not licensed on this server — fetch it yourself if needed. Playbook: [domains/indicators.md](domains/indicators.md).
 
 ## Tool selection by question
 
 | User asks | Tool |
 |-----------|------|
+| Finished brief | `build_intelligence_product` |
 | Full desk | `multi_table_desk_briefing` |
 | What moved / alerts | `desk_alert_scan` |
-| Fundamentals vs price | `fundamentals_price_read` |
-| EUA futures price | `analyze_eua_market` |
+| 7d vs 28d | `get_recent_window_read` |
+| Data freshness | `get_coverage_status` |
 | Gas vs coal | `analyze_fuel_switch` |
 | Aviation only | `analyze_aviation` |
-| YoY comparison | `compare_yoy` |
+| YoY / seasonality | `compare_yoy` / `get_seasonal_baseline` |
+| Countries | `compare_countries` / `rank_countries` / `get_country_series` |
+| Auctions / supply | `get_supply_calendar` |
+| COT / registry | `get_latest_snapshot` / `analyze_table` |
 | Chart data (exact points) | `get_chart_series` |
-| Which dataset? | `suggest_dataset` then `list_tables` |
+| Which dataset? | `suggest_dataset` / `list_endpoints` |
