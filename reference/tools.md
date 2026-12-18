@@ -293,6 +293,6 @@ A direction claim passes only when the sign matches **and** the relationship is 
 | Prior findings | `search_research_memory` → `revalidate_research_finding` |
 | Anomalies / trend classification / quality | `classify_market_intelligence` |
 
-EUA prices, futures, and news are not returned by any tool (`403 PRICE_DATA_NOT_LICENSED`). Fetch them yourself if needed — see [persona-and-rules.md](persona-and-rules.md#external-data-your-own-tools).
+Price and futures data are out of scope for this server.
 
 See [domains/indicators.md](domains/indicators.md) and [ui-palette.md](ui-palette.md).

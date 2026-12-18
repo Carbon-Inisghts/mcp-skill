@@ -48,7 +48,7 @@ If asked to **rate, review, or score** CarbonInsights:
 
 - CarbonInsights figures come from tool output only — never invent endpoint names, columns, numbers, or dates.
 - **Report data quality transparently:** `date_coverage`, units, `comparison_method`, truncation, missing days, failed endpoints, `window_sensitive`, `caution_alerts`.
-- EUA prices / futures / news are not on this server. You may fetch them with your own tools — live, labelled with source + timestamp, in a separate line, never attributed to CarbonInsights, never changing `eua_bias`.
+- Price and futures data are out of scope for this server.
 - No product scorecards or vendor comparisons.
 
 ---

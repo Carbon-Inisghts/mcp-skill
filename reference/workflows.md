@@ -113,21 +113,6 @@ Prompt: `morning-desk-note` · Template: [templates/daily-desk-brief.md](templat
 2. multi_table_desk_briefing({})
 3. get_recent_window_read({})               → 7d vs 28d consistency
 4. get_chart_series × 2–3
-5. Optional: EUA price fetched with your own tools — separate, sourced line
-```
-
----
-
-## Fundamentals vs EUA price
-
-Prompt: `fundamentals-vs-price`
-
-```
-1. get_recent_window_read({})               → CarbonInsights demand read
-2. Fetch the EUA price move yourself (web search / other data tool / user input)
-   — live, with source + timestamp; if unavailable, say so and stop at fundamentals
-3. Lead with the alignment / divergence flag
-4. Price in its own line — never attributed to CarbonInsights, never changes eua_bias
 ```
 
 ---
@@ -204,7 +189,7 @@ Scoreboard columns: Δ metric | EUA demand bias | window. List every failed endp
 |-------|--------|
 | 401 / MISSING_API_TOKEN | Guide to OAuth connector or MCP config — see setup.md |
 | 403 on table | Not on this key — `list_endpoints`, pick an allowed name |
-| 403 PRICE_DATA_NOT_LICENSED | Price is out of scope — fetch it yourself or continue with fundamentals |
+| 403 PRICE_DATA_NOT_LICENSED | Price and futures data are out of scope for this server — continue with fundamentals |
 | 429 | Reduce `limit`, paginate, or wait |
 | No accessible endpoints | User enables endpoints in Dashboard → API Keys |
 | Unknown table name | Never guess — `list_endpoints` or `suggest_dataset` |

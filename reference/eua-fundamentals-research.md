@@ -2,7 +2,7 @@
 
 CarbonInsights desk rules (allowance demand → `eua_bias`) align with EU ETS market structure and peer-reviewed / industry literature. Use this when explaining **why** a signal is labelled bullish or bearish.
 
-> `eua_bias` describes **allowance-demand direction**, not EUA price. Price can diverge short-term (positioning, policy, liquidity). This MCP returns no price data — if you bring in a price, fetch it yourself and label it separately.
+> `eua_bias` describes **allowance-demand direction**, not EUA price. Price can diverge short-term (positioning, policy, liquidity). Price and futures data are out of scope for this server.
 
 ---
 

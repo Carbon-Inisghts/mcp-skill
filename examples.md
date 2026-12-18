@@ -33,7 +33,7 @@ Good vs bad LLM responses when using CarbonInsights MCP. Figures below are illus
 
 > I don't have access to real-time data. Based on general market knowledge, EUA prices might be around €80.
 
-**Why bad:** No tool calls, price quoted from memory, no CarbonInsights figures.
+**Why bad:** No tool calls, invented price, no CarbonInsights figures.
 
 ---
 
@@ -205,21 +205,19 @@ User: "What's the latest regime indicator saying?"
 
 User: "How does the EUA price compare with fundamentals?"
 
-→ `get_recent_window_read({})` → fetch price with own web search →
+→ `get_recent_window_read({})` →
 
+> Price and futures data are out of scope for this server.
+>
 > **Fundamentals (CarbonInsights):** 7d bullish demand, 28d neutral (`window_sensitive` — both shown).
 >
-> **EUA price (external):** Dec-26 <price> €/t, −3% w/w — <source>, <date time>.
->
-> **Read:** Price falling while short-window demand rises — divergence; positioning or policy may be driving price.
->
-> *Source: CarbonInsights* (fundamentals) · <source> (price).
+> *Source: CarbonInsights.*
 
 ### Bad
 
 > CarbonInsights shows EUA at €72, so fundamentals are bearish.
 
-**Why bad:** Price quoted from memory, attributed to CarbonInsights, and used to change the demand label.
+**Why bad:** Invents a price, attributes it to CarbonInsights, and uses it to change the demand label.
 
 ---
 

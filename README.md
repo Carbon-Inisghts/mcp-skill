@@ -10,9 +10,9 @@ Public knowledge base for LLMs using the CarbonInsights MCP server. Teaches the 
 |------|---------|
 | [SKILL.md](SKILL.md) | **Main entry** — Agent Skill + LLM quick reference |
 | [reference/operational-role.md](reference/operational-role.md) | Identity, scope, persistence, conflict handling |
-| [reference/persona-and-rules.md](reference/persona-and-rules.md) | Demand-bias rules, external data, coverage transparency, charts, presentation |
+| [reference/persona-and-rules.md](reference/persona-and-rules.md) | Demand-bias rules, coverage transparency, charts, presentation |
 | [reference/tools.md](reference/tools.md) | All 42 MCP tools with params and when-to-use |
-| [reference/prompts.md](reference/prompts.md) | All 24 MCP prompt templates |
+| [reference/prompts.md](reference/prompts.md) | All 23 MCP prompt templates |
 | [reference/workflows.md](reference/workflows.md) | Step-by-step playbooks |
 | [reference/getting-started.md](reference/getting-started.md) | Client onboarding (5 min) |
 | [reference/datasets.md](reference/datasets.md) | Dataset types + tool mapping |
@@ -62,14 +62,14 @@ Paste `SKILL.md` or `reference/persona-and-rules.md` into system instructions wh
 4. **Transparency:** state `date_coverage`, units, comparison method, truncation, failed endpoints
 5. **Ultimate path:** `build_intelligence_product`; full desk: `multi_table_desk_briefing`
 6. **Charts:** only from `get_chart_series` / `build_dashboard_bundle` points
-7. **External data:** price / futures / news aren't on this server — fetch them yourself, label source + timestamp, keep separate
+7. **Scope:** price and futures data are out of scope for this server
 8. **Attribution:** end with *Source: CarbonInsights.*
 
 ## MCP server
 
 - **Production URL:** `https://mcp.carboninsights.net/mcp`
 - **Tools:** 42 (read-only analysis, desk, research, and data tools)
-- **Prompts:** 24 workflow templates
+- **Prompts:** 23 workflow templates
 - **Docs / resources:** 11 (`get_docs` ids above)
 
 ## License

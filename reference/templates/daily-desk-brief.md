@@ -35,21 +35,18 @@ Caution alerts (incomplete / revised days): [list, or "none"]
 - Auctions this week: [from get_supply_calendar]
 - COT: [latest week, report date] — reported separately from demand
 
-### EUA price (optional, external)
-- [price + source + timestamp, fetched with your own tools — or omit]
-
 ### EUA demand implication
 [Data-grounded read — 2–3 sentences]
 
 ### Coverage
 [date_coverage, comparison_method, failed / skipped endpoints]
 
-*Source: CarbonInsights.* [+ external price source if used]
+*Source: CarbonInsights.*
 ```
 
 ## Rules
 
-- CarbonInsights figures from tools only; any external price is fetched live, labelled, and kept in its own section
+- CarbonInsights figures from tools only
 - Default to **latest dates** — omit `from`/`to` unless the user asks for history
 - Always include 1–3 charts from tool points
 - State coverage and data-quality notes plainly

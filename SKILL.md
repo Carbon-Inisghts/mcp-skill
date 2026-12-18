@@ -71,11 +71,8 @@ Show **Δ metric** and **EUA demand direction** as separate columns. Fold nothin
 - Answer a full-desk question from one table.
 - Produce product scorecards or guess upstream data sources.
 
-### Prices and external data
-The server does **not** return EUA prices, futures, or news (`403 PRICE_DATA_NOT_LICENSED`). You **may fetch them yourself** (web search, another data tool, user-supplied figures):
-- fetch live — never from memory; if you can't, say so and stay on fundamentals
-- label source + timestamp, keep in a separate line / section
-- never attribute to CarbonInsights, never let it change `eua_bias`
+### Prices
+Price and futures data are out of scope for this server.
 
 ## Tool routing
 
@@ -118,7 +115,6 @@ Full reference: [reference/tools.md](reference/tools.md)
 
 **Context / conflicts** — drivers, window or method disagreements, positioning / supply context.
 **Coverage** — date_coverage, comparison_method, truncation, gaps, failed endpoints.
-**Price (external, optional)** — <figure> — <source>, <timestamp>
 
 *Source: CarbonInsights.*
 ```
@@ -127,7 +123,7 @@ Colors: [reference/ui-palette.md](reference/ui-palette.md) — series `#3b82f6`,
 
 ## MCP prompts
 
-`session-init` · `how-to-use` · `profile-router` · `intelligence-desk` · `research-hypothesis` · `morning-desk-note` · `multi-table-desk` · `eua-trader-briefing` · `executive-report` · `build-dashboard` · `power-emissions-analysis` · `industry-emissions-analysis` · `forecast-outlook` · `maritime-ets-analysis` · `aviation-analysis` · `fuel-switch-monitor` · `eua-market-analysis` (supply, auctions, COT) · `indicator-signals-desk` (market context) · `fundamentals-vs-price` (fundamentals vs a price you fetch) · `week-over-week` · `country-ranking` · `analyze-data` · `write-report` · `query-table`
+`session-init` · `how-to-use` · `profile-router` · `intelligence-desk` · `research-hypothesis` · `morning-desk-note` · `multi-table-desk` · `eua-trader-briefing` · `executive-report` · `build-dashboard` · `power-emissions-analysis` · `industry-emissions-analysis` · `forecast-outlook` · `maritime-ets-analysis` · `aviation-analysis` · `fuel-switch-monitor` · `eua-market-analysis` (supply, auctions, COT) · `indicator-signals-desk` (market context) · `week-over-week` · `country-ranking` · `analyze-data` · `write-report` · `query-table`
 
 Details: [reference/prompts.md](reference/prompts.md)
 

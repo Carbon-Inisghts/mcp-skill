@@ -109,6 +109,6 @@ Settings → MCP → **carboninsights** → **Sign In**. After Sign Out, fully q
 | 401 | Reconnect the OAuth connector or update the token in MCP config |
 | No endpoints | Enable endpoints in Dashboard → API Keys, then retry `list_endpoints` |
 | 403 on table | Use only names from `list_endpoints` output |
-| 403 PRICE_DATA_NOT_LICENSED | Price data is out of scope — not an auth problem |
+| 403 PRICE_DATA_NOT_LICENSED | Price and futures data are out of scope for this server — not an auth problem |
 
 Never log, repeat, or display the user's API token in chat.

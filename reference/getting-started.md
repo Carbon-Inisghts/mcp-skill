@@ -53,11 +53,11 @@ get_recent_window_read({})
 ## What you get
 
 - **42 MCP tools** — discovery, desk aggregation, domain analysis, comparisons, supply calendar, charts / dashboards, raw export, Research Engine + Research Memory, intelligence products
-- **24 MCP prompts** — session init, profile router, morning desk, intelligence desk, research hypothesis, market context, domain deep-dives, dashboards
+- **23 MCP prompts** — session init, profile router, morning desk, intelligence desk, research hypothesis, market context, domain deep-dives, dashboards
 - **11 docs** via `get_docs` / `carboninsights://docs/*` — knowledge, profiles, research, research-memory, dashboard, llm-rules, indicators, ui-palette, analysis-guide, client-setup, skill
 - **Profiles** — trader, analyst, executive, dashboard, researcher, market context
 
-Bias labels describe EUA allowance **demand**, not price. Price data isn't returned — fetch it yourself if needed and label it separately.
+Bias labels describe EUA allowance **demand**, not price. Price and futures data are out of scope for this server.
 
 ## Next steps
 

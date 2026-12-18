@@ -6,7 +6,7 @@
 - Auction calendar and results (e.g. `eua-auction-calendar`, `eua-auction-results`)
 - Registry holdings, TNAC, ETS balances (e.g. `eua-holdings`, `eu-ets-balance-yearly`)
 
-Example names are illustrations — verify via `list_endpoints`. EUA price / futures data is **not** on this server (`403 PRICE_DATA_NOT_LICENSED`).
+Example names are illustrations — verify via `list_endpoints`. Price and futures data are out of scope for this server.
 
 ## Tools
 
@@ -28,10 +28,6 @@ Example names are illustrations — verify via `list_endpoints`. EUA price / fut
 | Registry, TNAC, balances, outages | Neutral context |
 
 Never merge positioning or supply into the emissions-demand composite. Flag where positioning diverges from fundamentals.
-
-## Fundamentals vs price
-
-If the user asks whether price reflects fundamentals, use prompt `fundamentals-vs-price`: `get_recent_window_read` for the demand read, then fetch the EUA price move **with your own tools** (live, source + timestamp, separate line, never attributed to CarbonInsights, never changing `eua_bias`).
 
 ## Presentation
 

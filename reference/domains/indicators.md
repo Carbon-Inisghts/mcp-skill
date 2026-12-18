@@ -35,6 +35,6 @@ Format with [ui-palette.md](../ui-palette.md). EUA **bias** from desk tools mean
 - Claim regime, sentiment, intraday, or "ML signal" outputs
 - Publish hit rates, thresholds, model types, or feature lists
 - Merge positioning or supply into the emissions-demand composite
-- Quote EUA prices from memory — if needed, fetch them yourself, label source + timestamp, keep them separate
+- Quote or estimate EUA prices — price and futures data are out of scope for this server
 
 *Source: CarbonInsights.*

@@ -49,7 +49,7 @@
 | Registry holdings | `eua-holdings` | `get_latest_snapshot` · `analyze_table` | Context — neutral |
 | ETS balance / TNAC | `eu-ets-balance-yearly` | `get_latest_snapshot` · `analyze_table` | Context — neutral (yearly series do not vote) |
 
-There is no regime, sentiment, or intraday signal product; `indicator_products` from `list_endpoints` is normally `[]`. EUA price / futures data is not licensed on this server — fetch it yourself if needed. Playbook: [domains/indicators.md](domains/indicators.md).
+There is no regime, sentiment, or intraday signal product; `indicator_products` from `list_endpoints` is normally `[]`. Price and futures data are out of scope for this server. Playbook: [domains/indicators.md](domains/indicators.md).
 
 ## Tool selection by question
 

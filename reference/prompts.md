@@ -1,6 +1,6 @@
 # CarbonInsights MCP — Prompts Reference
 
-MCP **prompts** are pre-built workflow templates the server registers (24). When the client supports MCP prompts, invoke them instead of re-writing instructions from scratch. Every prompt ends with *Source: CarbonInsights.*
+MCP **prompts** are pre-built workflow templates the server registers (23). When the client supports MCP prompts, invoke them instead of re-writing instructions from scratch. Every prompt ends with *Source: CarbonInsights.*
 
 ---
 
@@ -46,7 +46,7 @@ MCP **prompts** are pre-built workflow templates the server registers (24). When
 
 ### `multi-table-desk`
 
-**Args:** none — `multi_table_desk_briefing({})` across all endpoints → `unified_eua_read` first → one subsection per domain (power, industry, maritime, forecast, market, emissions) → charts per major domain. Any price / news you fetch yourself goes in a separate, sourced line. Do **not** use a single-table call for this.
+**Args:** none — `multi_table_desk_briefing({})` across all endpoints → `unified_eua_read` first → one subsection per domain (power, industry, maritime, forecast, market, emissions) → charts per major domain. Do **not** use a single-table call for this.
 
 ### `morning-desk-note`
 
@@ -55,7 +55,7 @@ MCP **prompts** are pre-built workflow templates the server registers (24). When
 1. `desk_alert_scan({ threshold_pct: 10 })` — lead with largest moves
 2. `multi_table_desk_briefing({})` — unified fundamentals read
 3. `get_recent_window_read({})` — 7d vs 28d consistency
-4. Present: headline → alerts → desk signals → 7d vs 28d → EUA demand implication (add a fetched, sourced price line only if you have one)
+4. Present: headline → alerts → desk signals → 7d vs 28d → EUA demand implication
 5. 2–3 charts from `get_chart_series`
 
 Template: [templates/daily-desk-brief.md](templates/daily-desk-brief.md).
@@ -63,16 +63,6 @@ Template: [templates/daily-desk-brief.md](templates/daily-desk-brief.md).
 ### `eua-trader-briefing`
 
 **Args:** `table?`, `from?`, `to?` — single-table fundamentals briefing: `analyze_table` (or `suggest_dataset` → `analyze_table`), latest dates unless history was asked, trends + window + caveats, 1–3 charts with exact numbers.
-
-### `fundamentals-vs-price`
-
-**Args:** none
-
-1. `get_recent_window_read({})` — CarbonInsights 7d vs 28d fundamentals read
-2. Fetch the recent EUA price move **with your own tools** (web search / other data tool); cite source + timestamp. If you can't, say so and stop at fundamentals
-3. Lead with the alignment / divergence flag between the demand read and the price move
-
-Keep price figures in their own line; never attribute them to CarbonInsights.
 
 ### `indicator-signals-desk` (market context + fundamentals)
 
@@ -97,7 +87,7 @@ Resource: `carboninsights://docs/indicators`.
 
 ### `executive-report`
 
-**Args:** `table`, `from?`, `to?` — `executive_briefing`, follow `required_output_format` exactly, state coverage / truncation notes plainly; external figures only if you fetched them, labelled with source + timestamp.
+**Args:** `table`, `from?`, `to?` — `executive_briefing`, follow `required_output_format` exactly, state coverage / truncation notes plainly.
 
 ### `write-report`
 
@@ -146,7 +136,6 @@ Resource: `carboninsights://docs/indicators`.
 | Full desk / EUA overview | `multi-table-desk` |
 | Morning note | `morning-desk-note` |
 | One-table fundamentals briefing | `eua-trader-briefing` |
-| Fundamentals vs (self-fetched) price | `fundamentals-vs-price` |
 | COT / auctions / supply context | `indicator-signals-desk` / `eua-market-analysis` |
 | Executive / written report | `executive-report` / `write-report` |
 | Hypothesis / research | `research-hypothesis` |

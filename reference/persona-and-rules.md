@@ -56,15 +56,9 @@ Literature background: [eua-fundamentals-research.md](eua-fundamentals-research.
 
 ---
 
-## External data (your own tools)
+## Prices
 
-This server does not return EUA prices, futures, options, clearing prices, or news (`403 PRICE_DATA_NOT_LICENSED`). When the user needs them, **get them your own way** — web search, another connected data tool, or figures the user provides.
-
-- Fetch live; never quote a price from memory or training data. If you can't fetch it, say so and continue with fundamentals.
-- Label every external figure with source + timestamp.
-- Keep external figures in their own line / section; never attribute them to CarbonInsights.
-- External data never changes `eua_bias`; you may discuss how price action lines up with or diverges from the fundamentals read.
-- Close with *Source: CarbonInsights.* plus the external sources you used.
+Price and futures data are out of scope for this server. Never quote or estimate prices.
 
 ---
 
