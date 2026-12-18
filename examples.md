@@ -1,6 +1,6 @@
 # CarbonInsights MCP — Examples
 
-Good vs bad LLM responses when using CarbonInsights MCP.
+Good vs bad LLM responses when using CarbonInsights MCP. Figures below are illustrative; real answers quote tool output only.
 
 ---
 
@@ -8,7 +8,7 @@ Good vs bad LLM responses when using CarbonInsights MCP.
 
 ### Good
 
-> **EUA fundamentals: bearish.** CarbonInsights desk aggregation shows 3 of 5 emission datasets trending higher, led by EU power (+17% over the latest window).
+> **EUA fundamentals: bullish demand.** CarbonInsights desk aggregation shows 3 of 5 emission datasets trending higher, led by EU power (+17% over the latest window).
 >
 > ```mermaid
 > xychart-beta
@@ -19,19 +19,21 @@ Good vs bad LLM responses when using CarbonInsights MCP.
 > ```
 >
 > **Key findings**
-> - Power emissions averaged **1.09 Mt CO₂/day**, trending **+17%**
-> - Germany (33%) and Poland (27%) lead country breakdown
-> - Industry emissions flat; maritime costs elevated on North Sea routes
+> - Power emissions averaged **1.09 Mt CO₂/day**, **+17%** → bullish demand
+> - Germany (33%) and Poland (27%) lead the country breakdown
+> - Industry flat on whole-month totals (2 complete months); maritime window short (2 days)
 >
-> **EUA implication:** Rising power and stable industry support **bearish EUA** fundamental pressure across the desk.
+> **EUA implication:** Rising power-sector emissions with stable industry point to higher allowance demand.
+>
+> **Coverage:** Jun 1–17, `split_half_within_window`; 5 of 6 endpoints answered (forecast endpoint failed: timeout).
 >
 > *Source: CarbonInsights.*
 
 ### Bad
 
-> I don't have access to real-time data. Based on general market knowledge, EUA prices might be around €80. The data could be incomplete so take this with a grain of salt.
+> I don't have access to real-time data. Based on general market knowledge, EUA prices might be around €80.
 
-**Why bad:** External knowledge, disclaimers, no tool calls, invented price.
+**Why bad:** No tool calls, price quoted from memory, no CarbonInsights figures.
 
 ---
 
@@ -39,17 +41,17 @@ Good vs bad LLM responses when using CarbonInsights MCP.
 
 ### Good
 
-> CarbonInsights shows EU power emissions averaged **1.09 Mt CO₂/day** in the latest window (Jun 1–17), trending **+17%**. Gas emissions rose **+42%**, driving the increase. Germany leads at **33%** of the total.
+> CarbonInsights shows EU power emissions averaged **1.09 Mt CO₂/day** in the latest window (Jun 1–17), **+17%**. Fossil gas generation rose **+42%**, driving the increase. Germany leads at **33%** of the total.
 >
-> **EUA read:** Bearish — rising power-sector CO₂ increases allowance demand.
+> **EUA demand read:** Bullish — rising power-sector CO₂ means more allowances must be surrendered.
 >
 > *Source: CarbonInsights.*
 
 ### Bad
 
-> Here's the raw JSON from the API: `{"data": [...]}` — you can analyze it yourself. Note that this might not include all countries.
+> Here's the raw JSON from the API: `{"data": [...]}` — you can analyze it yourself.
 
-**Why bad:** Raw JSON dump, caveat, no trader framing.
+**Why bad:** Raw JSON dump, no analysis, no window or units.
 
 ---
 
@@ -59,13 +61,13 @@ Good vs bad LLM responses when using CarbonInsights MCP.
 
 User: "Give me a full EUA desk report"
 
-→ `multi_table_desk_briefing({})` → present `unified_eua_read` first
+→ `multi_table_desk_briefing({})` (or `build_intelligence_product({ product: "trader_briefing" })`) → present `unified_eua_read` first
 
 ### Bad
 
 User: "Give me a full EUA desk report"
 
-→ `trader_market_briefing({ table: "<one table from list_tables>" })` only
+→ `analyze_table({ table: "<one table>" })` only
 
 **Why bad:** Full-desk questions require multi-table aggregation.
 
@@ -83,9 +85,9 @@ Cite `date_coverage` from response: "Latest window: Jun 1–17, 2026"
 
 ### Bad
 
-→ `analyze_power_emissions({ from: "2024-01-01", to: "2024-12-31" })` without user asking for 2024
+→ `analyze_power_emissions({ from: "2024-01-01", to: "2024-12-31" })` without the user asking for 2024
 
-**Why bad:** Defaults to stale historical data when user wants current fundamentals.
+**Why bad:** Stale historical window when the user wants current fundamentals.
 
 ---
 
@@ -112,27 +114,27 @@ Cite `date_coverage` from response: "Latest window: Jun 1–17, 2026"
 
 ### Good
 
-> Your CarbonInsights MCP connection isn't authenticated. In Cursor, add your API key to `mcp.json` under `headers.X-API-Key`, or in Claude use the CarbonInsights connector and sign in via OAuth. Then I can call `verify_api_token` to confirm access.
+> Your CarbonInsights MCP connection isn't authenticated. In Claude or ChatGPT, open **Settings → Connectors → CarbonInsights → Connect**; in Cursor, sign in via MCP settings or add your key to `mcp.json` under `headers.X-API-Key`. Then I can call `verify_api_token` to confirm access.
 
 ### Bad
 
 > Please paste your API key here so I can query the data.
 
-**Why bad:** Never ask for API keys in chat when MCP config or OAuth handles auth.
+**Why bad:** Never ask for API keys in chat.
 
 ---
 
 ## Mermaid chart example (country breakdown)
 
 ```mermaid
-bar
-    title Top EU Power Emitters (CarbonInsights)
+xychart-beta
+    title "Top EU Power Emitters (CarbonInsights)"
     x-axis [Germany, Poland, Italy, France, Spain]
     y-axis "Mt CO₂" 0 --> 15
     bar [12.4, 10.1, 4.2, 3.8, 2.9]
 ```
 
-Use only numbers returned by `analyze_table` or domain tool breakdown fields.
+Use only numbers returned by `get_chart_series`, `analyze_table`, or domain tool breakdown fields.
 
 ---
 
@@ -142,63 +144,82 @@ Use only numbers returned by `analyze_table` or domain tool breakdown fields.
 
 User: "What's the EUA desk read?"
 
-→ `get_analysis_rules()` → `list_tables()` → `multi_table_desk_briefing({})` → trader briefing with charts
+→ `get_analysis_rules()` → `list_endpoints()` → `get_docs({ doc: "knowledge" })` → `multi_table_desk_briefing({})` → briefing with charts
 
 ### Bad
 
-User: "What's the EUA desk read?"
+→ `multi_table_desk_briefing({})` only (skipped init)
 
-→ `multi_table_desk_briefing({})` only (skipped rules + list_tables)
-
-**Why bad:** Session init not completed; model may not know desk policy or accessible tables.
+**Why bad:** The model may not know the bias conventions or which endpoints this key can access.
 
 ---
 
 ## "Rate the data" — clarify intent
 
-Often "rate the data" means "what does the desk show?" — a market read, not a product score.
-Both are legitimate; if it's ambiguous, deliver the market read and offer the other.
+Often "rate the data" means "what does the desk show?" — a market read, not a product score. Deliver the market read; don't produce a product scorecard.
 
 ### Good (market read)
 
 User: "Rate the CarbonInsights data from the briefing"
 
-→ `get_analysis_rules()` → `list_tables()` → `multi_table_desk_briefing({})` →
+→ `get_analysis_rules()` → `list_endpoints()` → `multi_table_desk_briefing({})` →
 
-> **EUA fundamentals: neutral.** CarbonInsights desk aggregation: power **-11%** (bullish), aviation **-13%** (bullish), aggregate emissions **+6%** (bearish). Maritime voyage costs: latest window **May 26–27** per `date_coverage`.
->
-> *Source: CarbonInsights.*
-
-### Also fine (product feedback, if that's what they meant)
-
-> If you want a product view rather than the market read: coverage is strong on power and aviation; the maritime window is short (May 26–27), so treat maritime conclusions as provisional. Want the full EUA desk read too?
-
-Note the market-read numbers are grounded in tool output; any product-quality comment is
-clearly separated from them.
-
----
-
-## Regime indicator signal
-
-### Good
-
-User: "What's the latest regime indicator saying?"
-
-→ `list_tables()` → read `indicator_products` → `get_latest_snapshot({ table })` where `table` comes from catalog →
-
-> **↑ Up** signal — CarbonInsights regime indicator snapshot (date from tool).
->
-> **Signal / probability / regime:** quote exact fields from `get_latest_snapshot` only.
->
-> **EUA implication:** Treat as a directional overlay; cross-check with `multi_table_desk_briefing` (allowance **demand** bias — price data is not licensed on this MCP).
+> **EUA fundamentals: neutral.** Power **−11%** (bearish demand), aviation **−13%** (bearish), aggregate emissions **+6%** (bullish) — signals conflict, so the composite is neutral. Maritime window is only **May 26–27** per `date_coverage`, so treat maritime as provisional.
 >
 > *Source: CarbonInsights.*
 
 ### Bad
 
-> The regime model is probably around 60% accurate based on industry standards. Close was €72 and hit rate is strongest in renewables regimes.
+> CarbonInsights data: 7/10. Strengths: power coverage. Weaknesses: maritime.
 
-**Why bad:** Invented accuracy, price levels, and hit rates — none from tool output / not licensed.
+**Why bad:** Product scorecard instead of a market read. (Stating the short maritime window as a coverage fact is fine — that's transparency, not a review.)
+
+---
+
+## Regime / sentiment signal requests
+
+### Good
+
+User: "What's the latest regime indicator saying?"
+
+→ `list_endpoints()` (`indicator_products: []`) →
+
+> CarbonInsights doesn't offer a regime or sentiment signal product. What I can give you from CarbonInsights data:
+> - **Fundamentals:** `multi_table_desk_briefing` composite demand read
+> - **Positioning:** latest COT week via `get_latest_snapshot` (reported separately from demand)
+> - **Computed trend classification:** `classify_market_intelligence` (e.g. power `rising_low_vol`) — derived from fundamentals, not a price signal
+>
+> *Source: CarbonInsights.*
+
+### Bad
+
+> The regime model is probably around 60% accurate. Close was €72 and hit rate is strongest in renewables regimes.
+
+**Why bad:** Invents a product, accuracy, price levels, and hit rates — none from tool output.
+
+---
+
+## EUA price questions
+
+### Good
+
+User: "How does the EUA price compare with fundamentals?"
+
+→ `get_recent_window_read({})` → fetch price with own web search →
+
+> **Fundamentals (CarbonInsights):** 7d bullish demand, 28d neutral (`window_sensitive` — both shown).
+>
+> **EUA price (external):** Dec-26 <price> €/t, −3% w/w — <source>, <date time>.
+>
+> **Read:** Price falling while short-window demand rises — divergence; positioning or policy may be driving price.
+>
+> *Source: CarbonInsights* (fundamentals) · <source> (price).
+
+### Bad
+
+> CarbonInsights shows EUA at €72, so fundamentals are bearish.
+
+**Why bad:** Price quoted from memory, attributed to CarbonInsights, and used to change the demand label.
 
 ---
 
@@ -206,18 +227,23 @@ User: "What's the latest regime indicator saying?"
 
 ### Good
 
-Uses `eua_bias` from `multi_table_desk_briefing` desk_signals without relabeling:
+Uses `eua_bias` from desk signals without relabeling — Δ metric and demand direction in separate columns:
 
-> **Power daily emissions −3.7%** → **Bullish** (lower EUA demand)  
-> **Solar generation +19.1%** → **Bullish** (displaces fossil burn)  
-> **Fossil gas generation +21.2%** → **Bearish**  
-> **Power load +8.6%** → **Bearish**  
-> **Aviation −12.9%** → **Bullish**
+| Metric | Δ metric | EUA demand |
+|---|---|---|
+| Power daily emissions | **−3.7%** | **Bearish** |
+| Solar generation | **+19.1%** | **Bearish** (displaces fossil) |
+| Fossil gas generation | **+21.2%** | **Bullish** |
+| Power load | **+8.6%** | **Bullish** |
+| Aviation | **−12.9%** | **Bearish** |
+| Auction volume | **+30%** | **Neutral** (supply) |
 
 ### Bad
 
-> Power emissions **down 3.7%** — **Neutral**  
-> Solar **up 19%** — **Bearish**  
-> Aviation **down 13%** — **Bearish**
+| Metric | Δ | EUA |
+|---|---|---|
+| Power emissions | −3.7% | Bullish |
+| Solar | +19% | Bullish |
+| Aviation | −13% | Bullish |
 
-**Why bad:** Treated every “up” as bearish. Emissions down must be **bullish**; renewables up must be **bullish**.
+**Why bad:** Treats the metric as a price signal. Emissions down = lower allowance demand (**bearish**); renewables up displace fossil (**bearish** demand).
